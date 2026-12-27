@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# Full gate before every push: the same checks CI runs (typecheck, lint, all Jest tests).
+# Fix failures and push again. Do not bypass with --no-verify.
+set -e
+
+echo "pre-push: npm run check"
+npm run --silent check

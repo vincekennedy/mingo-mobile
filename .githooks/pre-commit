@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+# Fast gate before every commit: typecheck, lint, and the Jest tests related to staged files.
+# Fix failures and commit again. Do not bypass with --no-verify.
+set -e
+
+echo "pre-commit: typecheck"
+npm run --silent typecheck
+
+echo "pre-commit: lint"
+npm run --silent lint
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.js' '*.jsx')
+if [ -n "$STAGED" ]; then
+  echo "pre-commit: tests related to staged files"
+  # shellcheck disable=SC2086
+  npx jest --bail --passWithNoTests --findRelatedTests $STAGED
+else
+  echo "pre-commit: no staged code files, skipping tests"
+fi
